@@ -97,4 +97,23 @@ return [
     |
     */
     'delivery_notes_items_per_page' => env('DELIVERY_NOTES_ITEMS_PER_PAGE', 5),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Database retention
+    |--------------------------------------------------------------------------
+    |
+    | `php artisan retention:cleanup` permanently deletes database records
+    | older than `retention_days` (processing records, inactive company
+    | identities + aliases, failed jobs, old sessions, expired cache entries).
+    | Documents on disk are NEVER touched; the `users` table is NEVER touched.
+    |
+    | `retention_schedule_enabled` only switches the nightly scheduled run
+    | on/off; the command can still be run manually.
+    |
+    */
+
+    'retention_days' => (int)env('DATA_RETENTION_DAYS', 30),
+
+    'retention_schedule_enabled' => (bool)env('DATA_RETENTION_SCHEDULE_ENABLED', true),
 ];

@@ -21,7 +21,9 @@ class DeliveryNoteAgent extends Agent
         return new OpenAIResponses(
             key: config('neuron.openai_key'),
             model: config('neuron.openai_model'),
-            parameters: [], // Add custom params (temperature, logprobs, etc)
+            // store=false: OpenAI must not keep this response retrievable (Responses API
+            // default is 30-day storage). Nothing in this app reads a response back.
+            parameters: ['store' => false],
             strict_response: false, // Strict structured output
             httpOptions: new HttpClientOptions(timeout: 30),
         );

@@ -19,7 +19,9 @@ class FrachtbriefAgent extends Agent
         return new OpenAIResponses(
             key: config('neuron.openai_key'),
             model: config('neuron.openai_model'),
-            parameters: [],
+            // store=false: OpenAI must not keep this response retrievable (Responses API
+            // default is 30-day storage). Nothing in this app reads a response back.
+            parameters: ['store' => false],
             strict_response: false,
             httpOptions: new HttpClientOptions(timeout: 30),
         );
