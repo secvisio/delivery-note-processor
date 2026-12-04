@@ -1,0 +1,55 @@
+# /etc/logrotate.d/delivery-note-processor
+#
+# Template — see docs/deployment/data-retention-ubuntu.md, Step 9.
+# Replace ALL placeholders before installing:
+#   <APP_DIR>    absolute application directory, e.g. /var/www/delivery-note-processor
+#   <APP_USER>   OS user that runs PHP-FPM, Horizon and the cron scheduler, e.g. www-data
+#   <APP_GROUP>  that user's group, e.g. www-data
+#
+# Policy: rotate daily, keep at most 30 rotated files / 30 days, gzip them,
+# delete older ones automatically. Only the files listed explicitly below are
+# managed — no wildcards, so no document directory can ever be matched.
+#
+# copytruncate is used everywhere because Laravel (Monolog) and supervisord
+# keep these files open in append mode for the lifetime of long-running
+# processes (Horizon workers, document watcher). Truncating in place keeps
+# those processes writing to the live file without restarts. Trade-off: a
+# few lines written during the copy itself can be lost.
+#
+# ifempty (rotate even when nothing was written) is deliberate: logrotate only
+# prunes old archives when it rotates, so this guarantees removal after 30 days.
+
+# A) Laravel application log.
+#    Written by PHP-FPM, Horizon workers and cron/artisan, all as <APP_USER>.
+#    `su` is required because storage/logs is writable by a non-root user.
+#    Requires LOG_STACK=single (the default) in .env — Laravel must NOT rotate
+#    this file itself (no `daily` channel), otherwise two mechanisms collide.
+<APP_DIR>/storage/logs/laravel.log {
+    su <APP_USER> <APP_GROUP>
+    daily
+    rotate 30
+    maxage 30
+    ifempty
+    missingok
+    compress
+    delaycompress
+    copytruncate
+}
+
+# B) stdout/stderr of the Supervisor-managed programs.
+#    supervisord opens these files itself, as root, in a root-owned directory,
+#    so this section runs as root (no `su`). Supervisor's own size-based
+#    rotation must be OFF for these programs (stdout_logfile_maxbytes=0 /
+#    stderr_logfile_maxbytes=0), otherwise two mechanisms collide.
+/var/log/delivery-note-processor/horizon.log
+/var/log/delivery-note-processor/watch.log
+/var/log/delivery-note-processor/watch-error.log {
+    daily
+    rotate 30
+    maxage 30
+    ifempty
+    missingok
+    compress
+    delaycompress
+    copytruncate
+}
