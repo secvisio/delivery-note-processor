@@ -29,7 +29,7 @@ use Illuminate\Support\Collection;
 class CompanyResolverService
 {
     /** LLM certainty required to CREATE a brand-new canonical identity. */
-    private const CONFIDENCE_THRESHOLD = 0.85;
+    private const CONFIDENCE_THRESHOLD = 0.80;
 
     /** Fuzzy score at/above which a match is accepted unconditionally. */
     private const STRONG_MATCH = 0.92;
