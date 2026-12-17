@@ -85,7 +85,8 @@ class RetentionCleanup extends Command
 
         try {
             $this->cleanProcesses($cutoff, $dryRun);
-            $this->cleanCompanies($cutoff, $dryRun);
+            // Preserve learned company names and OCR aliases permanently.
+            // $this->cleanCompanies($cutoff, $dryRun);
             $this->cleanSimple('failed_jobs', 'id', 'older than cutoff (failed_at)', $dryRun,
                 fn(Builder $q) => $q->where('failed_at', '<', $cutoff));
             $this->cleanJobBatches($cutoff, $dryRun);
